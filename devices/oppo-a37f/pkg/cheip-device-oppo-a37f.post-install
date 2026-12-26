@@ -9,6 +9,9 @@ touch /var/lib/cheip/bootfix-rebooted
 if [ ! -s /var/lib/cheip/devname ]; then
 	printf 'Oppo A37\n' > /var/lib/cheip/devname
 fi
+if [ -f /etc/inittab ] && ! grep -q '^ttyGS0:' /etc/inittab; then
+	printf 'ttyGS0::respawn:/sbin/getty -L 115200 ttyGS0 vt100\n' >> /etc/inittab
+fi
 enable() {
 	if command -v rc-update >/dev/null 2>&1; then
 		rc-update add "$1" default >/dev/null 2>&1 && return

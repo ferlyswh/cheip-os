@@ -10,7 +10,7 @@ while [ $i -lt 20 ]; do
 	sleep 2
 done
 echo "cards:"; cat /proc/asound/cards 2>/dev/null
-CARD=$(awk -F'[][]' '/^[[:space:]]*[0-9]+[[:space:]]*\[/ {print $2; exit}' /proc/asound/cards 2>/dev/null)
+CARD=$(awk -F'[][]' '/^[[:space:]]*[0-9]+[[:space:]]*\[/ {print $2; exit}' /proc/asound/cards 2>/dev/null | tr -d ' ')
 [ -n "$CARD" ] || CARD=oppo-a51f
 UCM=/usr/share/alsa/ucm2
 if [ -d "$UCM/oppo-a51f" ]; then
