@@ -1,0 +1,67 @@
+{
+  "_": "Install steps for the Oppo A37 (A37f). lk2nd goes to the boot partition, Cheip OS to userdata, from TWRP. Android is replaced.",
+  "methods": {
+    "emmc": {
+      "name": {
+        "en": "Install to the internal memory (TWRP)"
+      },
+      "summary": {
+        "en": "Replaces Android. lk2nd in the boot partition starts Cheip OS from the userdata partition; the system partition is left untouched."
+      },
+      "requirements": {
+        "en": [
+          "Oppo A37 (A37f) with TWRP recovery 3.3.1-0 and adb",
+          "A full backup off the phone of boot, recovery, modem, modemst1, modemst2, fsg, fsc, persist and the current Android system",
+          "A USB data cable and a computer with adb and xz",
+          "lk2nd built for MSM8916 from msm8916-mainline/lk2nd (the OPPO A37 board entry is included)",
+          "Battery charged to at least 50 percent"
+        ]
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Back up the phone off the phone"
+          },
+          "body": {
+            "en": "Boot TWRP and copy at least boot, recovery, modemst1, modemst2, fsg, fsc and persist to the computer: `adb root` then `adb pull` the images or use TWRP Backup. Never overwrite recovery, modem, modemst1, modemst2, fsg, fsc, ssd, aboot, sbl1, rpm, tz, hyp, oem or persist."
+          }
+        },
+        {
+          "title": {
+            "en": "Build lk2nd"
+          },
+          "body": {
+            "en": "Clone https://github.com/msm8916-mainline/lk2nd and build for MSM8916: `make TOOLCHAIN_PREFIX=arm-none-eabi- LK2ND_ADTBS=\"msm8916-mtp.dtb\" LK2ND_QCDTS= lk2nd-msm8916`. The OPPO A37 cannot boot lk2nd with a QCDT, only the appended DTB; the result is `build-lk2nd-msm8916/lk2nd.img`."
+          }
+        },
+        {
+          "title": {
+            "en": "Write lk2nd to boot"
+          },
+          "body": {
+            "en": "In TWRP run `adb root`, `adb push lk2nd.img /tmp/lk2nd.img` and `adb shell \"dd if=/tmp/lk2nd.img of=/dev/block/bootdevice/by-name/boot bs=4096\"`. Only the boot partition is written."
+          }
+        },
+        {
+          "title": {
+            "en": "Write Cheip OS to userdata"
+          },
+          "body": {
+            "en": "Stream the uncompressed image into userdata, for example on Linux or macOS: `xz -dc oppo-a37f.img.xz | adb shell \"dd of=/dev/block/bootdevice/by-name/userdata bs=1048576\"`. This overwrites Android data and all files on userdata. Do not touch the system partition."
+          }
+        },
+        {
+          "title": {
+            "en": "Restart"
+          },
+          "body": {
+            "en": "Reboot to system. The first start takes a few minutes. The Cheip OS password is 147147; over USB the phone is reachable with `ssh cheip@172.16.42.1` and the same password."
+          }
+        }
+      ],
+      "revert": {
+        "en": "Boot into TWRP, restore the backed up boot, recovery and system images (or flash a stock/LineageOS ROM), and wipe userdata."
+      }
+    }
+  }
+}

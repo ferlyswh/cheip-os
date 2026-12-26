@@ -1,0 +1,29 @@
+{
+  "name": "Oppo A37",
+  "codename": "oppo-a37f",
+  "arch": "aarch64",
+  "pmos_device": "oppo-a37f",
+  "soc": "Snapdragon 410 (MSM8916)",
+  "ram": "2 GB",
+  "status": "port",
+  "maintainer": "ferlyswh",
+  "works": [
+    "display",
+    "touch",
+    "gpu",
+    "usb",
+    "battery",
+    "charging"
+  ],
+  "missing": [
+    "audio",
+    "wifi",
+    "bluetooth",
+    "modem",
+    "camera",
+    "gps",
+    "suspend"
+  ],
+  "install": "emmc",
+  "notes": "Snapdragon 410 (MSM8916), 2 GB RAM, Adreno 306, 720x1280 BOE ILI9881C panel on the msm DRM driver. Installed from TWRP: lk2nd goes to boot and the raw Cheip OS image to userdata; the stock system partition is left untouched and the WCNSS Wi-Fi files are copied from it read-only at boot (no vendor blobs in the image). Device package adds the panel, touch, sensor, charger and backlight setup, the proven msm8x16 audio UCM profile, and the Cheip shell backend fallback. Initial port; hardware support is being verified on the phone."
+}

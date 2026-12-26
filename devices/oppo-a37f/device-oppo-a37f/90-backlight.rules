@@ -1,0 +1,2 @@
+# Let the video group and Cheip OS adjust the backlight.
+ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="backlight", RUN+="/usr/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/usr/bin/chmod 664 /sys/class/backlight/%k/brightness"

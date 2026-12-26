@@ -1,0 +1,2 @@
+# OPPO A37 Synaptics S3203 touchscreen: identity calibration matrix.
+ACTION=="add|change", KERNEL=="event[0-9]*", ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{LIBINPUT_CALIBRATION_MATRIX}="1 0 0 0 1 0"

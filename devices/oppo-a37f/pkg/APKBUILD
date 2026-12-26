@@ -1,0 +1,34 @@
+# Cheip OS on the Oppo A37 (A37f)
+pkgname=cheip-device-oppo-a37f
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Cheip OS on the Oppo A37 (A37f): audio UCM, screen backend, sensors, runtime WCNSS setup"
+url="https://github.com/cheipstudio-cmyk/cheip-os"
+arch="noarch"
+license="GPL-3.0-or-later"
+depends="cheip-shell postmarketos-ui-cheip openrc alsa-utils alsa-ucm-conf iio-sensor-proxy iio-sensor-proxy-openrc"
+install="$pkgname.post-install"
+source="
+	shell.env
+	oppoa37-audio.start
+	oppoa37-asound.conf
+	oppoa37-hifi.conf
+	oppoa37-firmware.start
+"
+options="!check"
+
+package() {
+	install -Dm644 "$srcdir"/shell.env "$pkgdir"/var/lib/cheip/shell.env
+	install -Dm755 "$srcdir"/oppoa37-audio.start "$pkgdir"/etc/local.d/oppoa37-audio.start
+	install -Dm644 "$srcdir"/oppoa37-asound.conf "$pkgdir"/etc/alsa/conf.d/50-oppo.conf
+	install -Dm644 "$srcdir"/oppoa37-hifi.conf "$pkgdir"/usr/share/cheip/ucm2/oppo-a51f/HiFi.conf
+	install -Dm755 "$srcdir"/oppoa37-firmware.start "$pkgdir"/etc/local.d/oppoa37-firmware.start
+}
+
+sha512sums="
+e09eea1cc97315c43b039323d78456810642e6309033ddecb79944e0396e58c1100cf384af959b42220b22b916941ce21305ef9a43fdb9cb281bfcfbcb9a2369  shell.env
+83d3ab0f906458aaef1ab7d626dc11eeea70582709fda1af459fa56a60ba968bd80fd3c2530faac61cc980a48706cf4b97f8891b643490780c74a46ae9ecceba  oppoa37-audio.start
+992106f644a9d4c26941fd5d055d3d39c9ecc3c3057f918dbb723f506f9b15c1987093162927faaaba7ff610d5104d2873c5402e41f858a84f7a4b068be619e2  oppoa37-asound.conf
+de10eb94e85e138b71a09c952b752015f414e99cf80e005e3c091938d98242da9f706959147f19d54cebdb78f23e74e54bc43c6a1477bd848df944345ebc7518  oppoa37-hifi.conf
+87f0fb1260686bf45ec13566d6ed98ab4a60a97970332b707d4049438fbe14bc91179f454c07a3b3bb38af84a80d4d9d1fe9ac1c94ab8328b1a1c7e293663b3a  oppoa37-firmware.start
+"

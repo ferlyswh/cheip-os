@@ -1,0 +1,79 @@
+# Reference: <https://postmarketos.org/devicepkg>
+maintainer="ferlyswh <ferlyswh@users.noreply.github.com>"
+pkgname=device-oppo-a37f
+pkgdesc="Oppo A37 (A37f)"
+pkgver=1
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	linux-postmarketos-qcom-msm8916
+	postmarketos-base
+	soc-qcom-msm8916
+	rmtfs-openrc
+	q6voiced-openrc
+	firmware-qcom-adreno-a300
+	firmware-qcom-db410c-wcnss
+	firmware-qcom-db410c-wcnss-nv
+	msm-firmware-loader
+	mkbootimg
+	alsa-ucm-conf
+	alsa-utils
+	iio-sensor-proxy
+	iio-sensor-proxy-openrc
+	hwdata
+	openrc
+"
+makedepends="devicepkg-dev"
+source="
+	deviceinfo
+	kernel-cmdline.conf
+	modules-initfs
+	machine-info
+	audio.conf
+	mac.conf
+	disable-pmf.conf
+	dhcp.conf
+	90-touchscreen.rules
+	60-sensor.hwdb
+	90-backlight.rules
+	99-touchscreen-crop.hwdb
+	wcn36xx.conf
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+	install -Dm644 "$srcdir"/audio.conf "$pkgdir"/etc/modules-load.d/audio.conf
+	install -Dm644 "$srcdir"/mac.conf "$pkgdir"/etc/NetworkManager/conf.d/mac.conf
+	install -Dm644 "$srcdir"/disable-pmf.conf "$pkgdir"/etc/NetworkManager/conf.d/disable-pmf.conf
+	install -Dm644 "$srcdir"/dhcp.conf "$pkgdir"/etc/NetworkManager/conf.d/dhcp.conf
+	install -Dm644 "$srcdir"/90-touchscreen.rules "$pkgdir"/etc/udev/rules.d/90-touchscreen.rules
+	install -Dm644 "$srcdir"/60-sensor.hwdb "$pkgdir"/etc/udev/hwdb.d/60-sensor.hwdb
+	install -Dm644 "$srcdir"/90-backlight.rules "$pkgdir"/etc/udev/rules.d/90-backlight.rules
+	install -Dm644 "$srcdir"/99-touchscreen-crop.hwdb "$pkgdir"/etc/udev/hwdb.d/99-touchscreen-crop.hwdb
+	install -Dm644 "$srcdir"/wcn36xx.conf "$pkgdir"/etc/modprobe.d/wcn36xx.conf
+	mkdir -p "$pkgdir"/usr/lib/firmware/wlan/prima
+	ln -s /usr/lib/firmware/qcom/apq8016/WCNSS_qcom_wlan_nv_sbc.bin "$pkgdir"/usr/lib/firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin
+}
+
+sha512sums="
+e16c5db735dcc91309cef37ab2b436f1ad433c3961661e5abfbbf70cbcf6e0ffaa44410b5527069730a2f14e8624acaf9233f8cf27c91533458ef4a4506c8ab5  deviceinfo
+c7d8f86add1a5c6e2f6e0102f0fccba761a833f7da7fcfb1242bc1d1574111497204709e0dc9ef98fa07c25e0b51eb03660b29da2255f5edeec4a311cb5b23c7  kernel-cmdline.conf
+14cb1130f76523f62a5683a23b7a863b9f026eea9b2bc001e1be41bda7c30c25586e60f1aaa32e47858f699a2bfccadb03af1fcbefb0ca7bb9c9024e6ca73a88  modules-initfs
+ce45e20e4022d26f239708d92d2045ab7d11fcbf9d609502ae49d493efb55d15a02faa43c07d1c9db1f191828dc78b99e0d0f9a1a3ceb6a762226b8c462ccc81  machine-info
+d6f7406dcd0e38587b0a910a4529d470b8bed4e738523e8fee3981fde638acd7100d07b13931c42d4d0ce9402954c34bcda1283f470352f6d142c19efd2b8c93  audio.conf
+c39b7aac4a9789efb1aeae4e313dc9d6e85329571058fa6906bbf03ab1b236799d4a916c21a2d4d20163035137ab07046ed38f88ab361d01de574335ea516fc1  mac.conf
+38af0fdf86b95ceede954ce4300094d6600be8e762af294e50004f056cde43c21a3329fd91edc22b52d634851ed403160ef7b0f8a1465d331a06fe80acc77da5  disable-pmf.conf
+0f79016bf717dea43830962f524deae8d1cedc274376e40bd912ebe63208c5b1c3b7a5aa14379da19020c587dbd5588df2f0066ca1540070a226983a43e4159b  dhcp.conf
+694e181afa880fd7a1ac27c173097f0e7e612235b5a21e7c50e8575d9cc9be38a089ba6231d3c08d79c0840481568d084cd1e55bf9017d78f3c5e11a6c6af3ef  90-touchscreen.rules
+5ac54ec26be0ba83f012da570bb332a35b71ee707e53dfbfcde6f503434b88d8d839298530631914bc1e1b5a29d656939e1b5b91b1621cb487f6bbf539d0416e  60-sensor.hwdb
+18380d902d2ce8c1ac117a523e0b7fdf3659e275661e23b3b85808c5aa2b4f5c44b1b2278a306ddd0a58bc7750549821fbb5c5a3c79e357a30c2b1b8bfbe63e7  90-backlight.rules
+33285823519d0170174dc493c23df084f1cbdb92cfd6ced9570b4a60c3bc6ebd77d75d5e8373285dd5b6661d6bdf41ef1128549eeb0f5803b04ac050727549f9  99-touchscreen-crop.hwdb
+56dd7772f8835d9e1e8cf847c304710f53397fa6fcda3310623c3d3f6a26517a60181ddd883e41799f82f3ed09f457bd89bb5d011121f90b834d5894e2cb4f03  wcn36xx.conf
+"

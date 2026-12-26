@@ -1,0 +1,33 @@
+#!/bin/sh
+LOG=/var/log/cheip-oppo-audio.txt
+exec >>"$LOG" 2>&1
+echo "== $(date) audio setup"
+modprobe snd-soc-simple-amplifier 2>/dev/null || true
+i=0
+while [ $i -lt 20 ]; do
+	grep -qi 'msm8x16sndcard\|oppo-a51f\|oppoa51f' /proc/asound/cards 2>/dev/null && break
+	i=$((i + 1))
+	sleep 2
+done
+echo "cards:"; cat /proc/asound/cards 2>/dev/null
+CARD=$(awk -F'[][]' '/^[[:space:]]*[0-9]+[[:space:]]*\[/ {print $2; exit}' /proc/asound/cards 2>/dev/null)
+[ -n "$CARD" ] || CARD=oppo-a51f
+UCM=/usr/share/alsa/ucm2
+if [ -d "$UCM/oppo-a51f" ]; then
+	if [ -f /usr/share/cheip/ucm2/oppo-a51f/HiFi.conf ]; then
+		cp /usr/share/cheip/ucm2/oppo-a51f/HiFi.conf "$UCM/oppo-a51f/HiFi.conf"
+	fi
+	[ -e "$UCM/oppoa51f" ] || ln -s oppo-a51f "$UCM/oppoa51f"
+fi
+if [ -d "$UCM/$CARD" ]; then
+	UCMNAME="$CARD"
+elif [ -d "$UCM/oppo-a51f" ]; then
+	UCMNAME=oppo-a51f
+else
+	UCMNAME="$CARD"
+fi
+echo "card=$CARD ucm=$UCMNAME"
+alsaucm -c "$UCMNAME" set _verb HiFi set _enadev Speaker || true
+alsaucm -c "$UCMNAME" set _verb HiFi set _enadev Mic || true
+echo "mixer:"; amixer -c "$CARD" scontrols 2>/dev/null | head -20
+exit 0

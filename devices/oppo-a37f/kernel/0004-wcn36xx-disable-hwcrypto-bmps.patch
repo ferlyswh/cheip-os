@@ -1,0 +1,27 @@
+diff --git a/drivers/net/wireless/ath/wcn36xx/main.c b/drivers/net/wireless/ath/wcn36xx/main.c
+--- a/drivers/net/wireless/ath/wcn36xx/main.c
++++ b/drivers/net/wireless/ath/wcn36xx/main.c
+@@ -312,8 +312,9 @@
+ 	list_for_each_entry(tmp, &wcn->vif_list, list) {
+ 		vif = wcn36xx_priv_to_vif(tmp);
+ 		if (enable && !wcn->sw_scan) {
+-			if (vif->cfg.ps) /* ps allowed ? */
+-				wcn36xx_pmc_enter_bmps_state(wcn, vif);
++			/* Keep the radio awake: BMPS drops packets on this firmware. */
++			/* if (vif->cfg.ps) */
++			/*	wcn36xx_pmc_enter_bmps_state(wcn, vif); */
+ 		} else {
+ 			wcn36xx_pmc_exit_bmps_state(wcn, vif);
+ 		}
+@@ -1446,8 +1447,9 @@
+ 	wcn->hw->wiphy->max_scan_ssids = WCN36XX_MAX_SCAN_SSIDS;
+ 	wcn->hw->wiphy->max_scan_ie_len = WCN36XX_MAX_SCAN_IE_LEN;
+ 
+-	wcn->hw->wiphy->cipher_suites = cipher_suites;
+-	wcn->hw->wiphy->n_cipher_suites = ARRAY_SIZE(cipher_suites);
++	/* Hardware crypto is broken on this firmware: leave it to mac80211. */
++	/* wcn->hw->wiphy->cipher_suites = cipher_suites; */
++	/* wcn->hw->wiphy->n_cipher_suites = ARRAY_SIZE(cipher_suites); */
+ 
+ #ifdef CONFIG_PM
+ 	wcn->hw->wiphy->wowlan = &wowlan_support;
