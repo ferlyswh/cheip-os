@@ -14,7 +14,10 @@ source="
 	oppoa37-asound.conf
 	oppoa37-hifi.conf
 	oppoa37-firmware.start
+	cheip-oppoa37-wifi
+	70-cheip-oppo-wifi.rules
 "
+
 options="!check"
 
 package() {
@@ -23,12 +26,16 @@ package() {
 	install -Dm644 "$srcdir"/oppoa37-asound.conf "$pkgdir"/etc/alsa/conf.d/50-oppo.conf
 	install -Dm644 "$srcdir"/oppoa37-hifi.conf "$pkgdir"/usr/share/cheip/ucm2/oppo-a51f/HiFi.conf
 	install -Dm755 "$srcdir"/oppoa37-firmware.start "$pkgdir"/etc/local.d/oppoa37-firmware.start
+	install -Dm755 "$srcdir"/cheip-oppoa37-wifi "$pkgdir"/usr/libexec/cheip-oppoa37-wifi
+	install -Dm644 "$srcdir"/70-cheip-oppo-wifi.rules "$pkgdir"/etc/udev/rules.d/70-cheip-oppo-wifi.rules
 }
 
 sha512sums="
 e09eea1cc97315c43b039323d78456810642e6309033ddecb79944e0396e58c1100cf384af959b42220b22b916941ce21305ef9a43fdb9cb281bfcfbcb9a2369  shell.env
-e0e94366bd107a56e5a0bb75dc854fb721a876e585f438a2471c2d07f297f3e0a2102ef18100d48ddc9ccbb58ba3140d071a311a51a813471b9c5abac5d2342a  oppoa37-audio.start
+14caca3f300825387f70e33fe2329cfc6ca47b530cf120600650d3a3272049117a0c3362d9194cf7f808f3e5c69d479efeca6b57a421f446fd250f559be36e9f  oppoa37-audio.start
 992106f644a9d4c26941fd5d055d3d39c9ecc3c3057f918dbb723f506f9b15c1987093162927faaaba7ff610d5104d2873c5402e41f858a84f7a4b068be619e2  oppoa37-asound.conf
 de10eb94e85e138b71a09c952b752015f414e99cf80e005e3c091938d98242da9f706959147f19d54cebdb78f23e74e54bc43c6a1477bd848df944345ebc7518  oppoa37-hifi.conf
-87f0fb1260686bf45ec13566d6ed98ab4a60a97970332b707d4049438fbe14bc91179f454c07a3b3bb38af84a80d4d9d1fe9ac1c94ab8328b1a1c7e293663b3a  oppoa37-firmware.start
+52883caf201b9cef3da9bdf86b111d57abb04b821520133358456f5389c99d2668cf481967e87945723d8a304e7f93deb65938559bb795cef47f17cf56c93318  oppoa37-firmware.start
+515437da8185da8b9e53cd3495539f3a907490f50b69c610737355bd734a9f29c14d4aa2b86a6ecf59d9344ecb1989552e1a942b6741d74cf97dc2228942aba1  cheip-oppoa37-wifi
+f49ac98c5846db9aa05d41148d610dd23cca7a93644557664cd02c8bfa7d241facdd55d954d64aa6d9d7f5fae42f755d0d0c742b678ca698279feca9c2afaa0a  70-cheip-oppo-wifi.rules
 "

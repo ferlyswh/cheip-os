@@ -1,0 +1,137 @@
+#!/bin/sh
+# Oppo A37 Wi-Fi setup for wcn36xx: copy the phone's stock WCNSS files from the
+# Android system partition and set the Wi-Fi MAC that lk2nd put in the DT.
+# Run by udev when wlan0 appears, and again late from local.d as a fallback.
+LOG=/var/log/cheip-oppo-wifi.txt
+exec >>"$LOG" 2>&1
+echo "== $(date) wifi setup"
+
+prop_hex() {
+	[ -r "$1" ] || return 1
+	h=$(od -An -tx1 -N6 "$1" 2>/dev/null | tr -cd '0-9a-f')
+	[ ${#h} -eq 12 ] || return 1
+	[ "$h" = "000000000000" ] && return 1
+	echo "$h"
+}
+
+hex_to_mac() {
+	echo "$1" | sed 's/../&:/g; s/:$//'
+}
+
+find_mac() {
+	W=
+	for d in /proc/device-tree/soc@0/remoteproc@a204000/smd-edge/wcnss/wifi \
+		/proc/device-tree/soc*/remoteproc*/smd-edge/wcnss/wifi \
+		/proc/device-tree/soc*/*/smd-edge/wcnss/wifi; do
+		[ -d "$d" ] && W="$d" && break
+	done
+	[ -n "$W" ] || return 1
+	for p in local-mac-address xxxxx-mac-address; do
+		if h=$(prop_hex "$W/$p"); then
+			hex_to_mac "$h"
+			return 0
+		fi
+	done
+
+	# Fallback when the DT has no Wi-Fi address: lk2nd stores the Bluetooth
+	# address reversed with the low bit of its last byte flipped.
+	B=
+	for d in /proc/device-tree/soc@0/remoteproc@a204000/smd-edge/wcnss/bluetooth \
+		/proc/device-tree/soc*/remoteproc*/smd-edge/wcnss/bluetooth \
+		/proc/device-tree/soc*/*/smd-edge/wcnss/bluetooth; do
+		[ -r "$d/local-bd-address" ] && B="$d" && break
+	done
+	[ -n "$B" ] || return 1
+	hex=
+	i=0
+	while [ $i -lt 6 ]; do
+		b=$(dd if="$B/local-bd-address" bs=1 skip=$i count=1 2>/dev/null | od -An -tx1 | tr -cd '0-9a-f')
+		[ ${#b} -eq 2 ] || return 1
+		hex="$hex $b"
+		i=$((i + 1))
+	done
+	set -- $hex
+	[ $# -eq 6 ] || return 1
+	last=$(printf '%02x' $((0x$1 ^ 1)))
+	echo "$6:$5:$4:$3:$2:$last"
+}
+
+MAC=$(find_mac 2>/dev/null) || MAC=
+if [ -n "$MAC" ] && [ -e /sys/class/net/wlan0 ]; then
+	cur=$(cat /sys/class/net/wlan0/address 2>/dev/null)
+	if [ "$cur" != "$MAC" ]; then
+		if ip link set dev wlan0 address "$MAC" 2>/dev/null; then
+			echo "wlan0 mac $cur -> $(cat /sys/class/net/wlan0/address 2>/dev/null) (want $MAC)"
+		else
+			echo "wlan0 set mac failed ($cur -> $MAC)"
+		fi
+	else
+		echo "wlan0 mac $cur ok"
+	fi
+elif [ -n "$MAC" ]; then
+	echo "mac=$MAC but wlan0 not present yet"
+else
+	echo "no usable mac in device tree"
+fi
+
+DST=/lib/firmware/wlan/prima
+partdev() {
+	for u in /sys/class/block/*/uevent; do
+		grep -qx "PARTNAME=$1" "$u" || continue
+		echo "/dev/$(sed -n 's/^DEVNAME=//p' "$u")"
+		return 0
+	done
+}
+DEV=$(partdev system)
+[ -n "$DEV" ] || [ ! -e /dev/mmcblk0p24 ] || DEV=/dev/mmcblk0p24
+if [ -z "$DEV" ]; then
+	echo "system partition not found"
+	exit 0
+fi
+TMPD=$(mktemp -d /tmp/cheip-oppo.XXXXXX) || TMPD=
+if [ -n "$TMPD" ]; then
+	mounted=0
+	cleanup() {
+		[ "$mounted" = 1 ] && umount "$TMPD" 2>/dev/null
+		rmdir "$TMPD" 2>/dev/null
+	}
+	trap cleanup EXIT
+	if mount -t ext4 -o ro,nodev,noexec,nosuid "$DEV" "$TMPD" 2>/dev/null; then
+		mounted=1
+		SRC=
+		for d in "$TMPD/vendor/firmware/wlan/prima" \
+			"$TMPD/system/vendor/firmware/wlan/prima" \
+			"$TMPD/etc/firmware/wlan/prima"; do
+			[ -d "$d" ] && SRC="$d" && break
+		done
+		if [ -n "$SRC" ]; then
+			mkdir -p "$DST"
+			changed=
+			for f in "$SRC"/*; do
+				[ -f "$f" ] || continue
+				b=${f##*/}
+				if [ -f "$DST/$b" ] && [ ! -L "$DST/$b" ] && cmp -s "$f" "$DST/$b"; then
+					continue
+				fi
+				tmp="$DST/.$b.tmp.$$"
+				if cp "$f" "$tmp" 2>/dev/null; then
+					chmod 644 "$tmp"
+					mv -f "$tmp" "$DST/$b"
+					changed="$changed $b"
+				else
+					rm -f "$tmp"
+				fi
+			done
+			if [ -n "$changed" ]; then
+				echo "firmware copied:$changed"
+			else
+				echo "firmware already up to date"
+			fi
+		else
+			echo "no wlan/prima on system partition"
+		fi
+	else
+		echo "system mount failed ($DEV)"
+	fi
+fi
+exit 0

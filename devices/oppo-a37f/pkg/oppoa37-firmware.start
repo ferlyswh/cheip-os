@@ -1,47 +1,4 @@
 #!/bin/sh
-# Copy the phone's WCNSS Wi-Fi files from the untouched Android system
-# partition into /lib/firmware. No vendor blobs live in the image.
-LOG=/var/log/cheip-oppo-firmware.txt
-exec >>"$LOG" 2>&1
-echo "== $(date) WCNSS firmware"
-DST=/lib/firmware/wlan/prima
-partdev() {
-	for u in /sys/class/block/*/uevent; do
-		grep -qx "PARTNAME=$1" "$u" || continue
-		echo "/dev/$(sed -n 's/^DEVNAME=//p' "$u")"
-		return 0
-	done
-}
-DEV=$(partdev system)
-[ -n "$DEV" ] || [ ! -e /dev/mmcblk0p24 ] || DEV=/dev/mmcblk0p24
-[ -n "$DEV" ] || { echo "system partition not found"; exit 0; }
-TMPD=$(mktemp -d /tmp/cheip-oppo.XXXXXX) || exit 0
-cleanup() {
-	mountpoint -q "$TMPD" 2>/dev/null && umount "$TMPD" 2>/dev/null
-	rmdir "$TMPD" 2>/dev/null
-}
-trap cleanup EXIT
-if ! mount -t ext4 -o ro,nodev,noexec,nosuid "$DEV" "$TMPD"; then
-	echo "mount failed"
-	exit 0
-fi
-SRC=
-[ -d "$TMPD/vendor/firmware/wlan/prima" ] && SRC="$TMPD/vendor/firmware/wlan/prima"
-[ -z "$SRC" ] && [ -d "$TMPD/system/vendor/firmware/wlan/prima" ] && SRC="$TMPD/system/vendor/firmware/wlan/prima"
-[ -z "$SRC" ] && [ -d "$TMPD/etc/firmware/wlan/prima" ] && SRC="$TMPD/etc/firmware/wlan/prima"
-if [ -n "$SRC" ]; then
-	mkdir -p "$DST"
-	for f in "$SRC"/*; do
-		[ -f "$f" ] || continue
-		b=$(basename "$f")
-		rm -f "$DST/$b"
-		cp "$f" "$DST/$b" && chmod 644 "$DST/$b"
-	done
-	echo "source=$SRC"
-	echo "copied: $(ls "$DST" 2>/dev/null | tr '\n' ' ')"
-	modprobe -r wcn36xx 2>/dev/null || true
-	modprobe wcn36xx 2>/dev/null || true
-else
-	echo "no vendor firmware/wlan/prima on system"
-fi
+# Late safety net for Wi-Fi setup; the udev rule normally runs this earlier.
+/usr/libexec/cheip-oppoa37-wifi
 exit 0

@@ -1,0 +1,2 @@
+# Oppo A37: set up stock WCNSS firmware and the lk2nd Wi-Fi MAC before wlan0 is used.
+SUBSYSTEM=="net", ACTION=="add", KERNEL=="wlan0", RUN+="/usr/libexec/cheip-oppoa37-wifi"

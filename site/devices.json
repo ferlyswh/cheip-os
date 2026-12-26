@@ -227,6 +227,60 @@
    "works": null,
    "missing": null,
    "folder": "samsung-gtowifi"
+  },
+  {
+   "id": "oppo-a37f",
+   "name": "Oppo A37",
+   "maker": "Oppo",
+   "status": "testing",
+   "codename": "oppo-a37f",
+   "arch": "aarch64",
+   "soc": "Snapdragon 410 (MSM8916)",
+   "install": "emmc",
+   "match": {
+    "usb": [
+     "Oppo A37",
+     "A37f",
+     "oppo-a37f",
+     "lk2nd"
+    ],
+    "fastboot": [
+     "oppo-a37f",
+     "lk2nd",
+     "msm8916"
+    ]
+   },
+   "works": {
+    "en": "Boots Cheip OS from userdata via lk2nd. Display (720x1280), touch, GPU graphics (Adreno 306), USB serial, battery and charging, Wi-Fi scanning (MAC fixed from the device tree), Bluetooth discovery, accelerometer, speaker and earpiece playback (verified with an external microphone).",
+    "it": "Avvia Cheip OS da userdata tramite lk2nd. Schermo (720x1280), touch, grafica GPU (Adreno 306), USB seriale, batteria e ricarica, scansione Wi-Fi (MAC corretto dal device tree), scoperta Bluetooth, accelerometro, riproduzione da altoparlante e capsula (verificata con un microfono esterno)."
+   },
+   "missing": {
+    "en": "Internal microphone (capture path only returns noise), calls, SMS and mobile data (modem detected, SIM missing), camera, GPS, video decoding, deep sleep, magnetometer/proximity/light sensors.",
+    "it": "Microfono interno (il percorso di cattura restituisce solo rumore), chiamate, SMS e dati mobili (modem rilevato, SIM assente), fotocamera, GPS, decodifica video, sospensione profonda, sensori magnete/prossimità/luce."
+   },
+   "folder": "oppo-a37f",
+   "hw_own": {
+    "works": [
+     "display",
+     "touch",
+     "gpu",
+     "usb",
+     "battery",
+     "charging",
+     "wifi",
+     "bluetooth",
+     "sensors",
+     "audio-speaker"
+    ],
+    "missing": [
+     "microphone",
+     "modem",
+     "camera",
+     "gps",
+     "suspend",
+     "video-decode"
+    ]
+   }
   }
  ]
 }

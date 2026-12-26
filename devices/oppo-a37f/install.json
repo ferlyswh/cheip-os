@@ -13,7 +13,8 @@
           "Oppo A37 (A37f) with TWRP recovery 3.3.1-0 and adb",
           "A full backup off the phone of boot, recovery, modem, modemst1, modemst2, fsg, fsc, persist and the current Android system",
           "A USB data cable and a computer with adb and xz",
-          "lk2nd built for MSM8916 from msm8916-mainline/lk2nd (the OPPO A37 board entry is included)",
+          "lk2nd built for MSM8916 from msm8916-mainline/lk2nd (the OPPO A37 board entry is included), or a known working lk2nd-msm8916 build",
+          "A serial terminal for the USB console (optional; ttyGS0 at 115200 baud, COM8 on Windows in testing)",
           "Battery charged to at least 50 percent"
         ]
       },
@@ -23,7 +24,7 @@
             "en": "Back up the phone off the phone"
           },
           "body": {
-            "en": "Boot TWRP and copy at least boot, recovery, modemst1, modemst2, fsg, fsc and persist to the computer: `adb root` then `adb pull` the images or use TWRP Backup. Never overwrite recovery, modem, modemst1, modemst2, fsg, fsc, ssd, aboot, sbl1, rpm, tz, hyp, oem or persist."
+            "en": "Boot TWRP and copy at least boot, recovery, modemst1, modemst2, fsg, fsc, persist and the current Android system to the computer: `adb root` then `adb pull` the images or use TWRP Backup. Never overwrite recovery, modem, modemst1, modemst2, fsg, fsc, ssd, aboot, sbl1, rpm, tz, hyp, oem, system or persist."
           }
         },
         {
@@ -55,7 +56,7 @@
             "en": "Restart"
           },
           "body": {
-            "en": "Reboot to system. The first start takes a few minutes. The Cheip OS password is 147147; over USB the phone is reachable with `ssh cheip@172.16.42.1` and the same password."
+            "en": "Reboot to system. If TWRP's `adb reboot` lands in the lk2nd fastboot screen instead, run `fastboot reboot` without writing any partition. The first start takes a few minutes. Log in over the USB serial console `/dev/ttyGS0` at 115200 baud (COM8 on Windows in testing) or `ssh cheip@172.16.42.1`; user `cheip`, password `147147`."
           }
         }
       ],

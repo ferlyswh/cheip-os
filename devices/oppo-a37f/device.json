@@ -13,17 +13,19 @@
     "gpu",
     "usb",
     "battery",
-    "charging"
-  ],
-  "missing": [
-    "audio",
+    "charging",
     "wifi",
     "bluetooth",
+    "sensors",
+    "audio-speaker"
+  ],
+  "missing": [
+    "microphone",
     "modem",
     "camera",
     "gps",
     "suspend"
   ],
   "install": "emmc",
-  "notes": "Snapdragon 410 (MSM8916), 2 GB RAM, Adreno 306, 720x1280 BOE ILI9881C panel on the msm DRM driver. Installed from TWRP: lk2nd goes to boot and the raw Cheip OS image to userdata; the stock system partition is left untouched and the WCNSS Wi-Fi files are copied from it read-only at boot (no vendor blobs in the image). Device package adds the panel, touch, sensor, charger and backlight setup, the proven msm8x16 audio UCM profile, and the Cheip shell backend fallback. Initial port; hardware support is being verified on the phone."
+  "notes": "Snapdragon 410 (MSM8916), 2 GB RAM, Adreno 306, 720x1280 BOE ILI9881C panel on the msm DRM driver. Installed from TWRP: lk2nd goes to boot and the raw Cheip OS image to userdata; the stock system partition is left untouched. lk2nd 23.1-next exposes the Wi-Fi MAC as xxxxx-mac-address instead of local-mac-address, so the cheip-oppoa37-wifi udev helper restores the MAC from the device tree and copies the three stock WCNSS files read-only from system before NetworkManager uses wlan0 (no vendor blobs in the image). Device package adds the panel, touch, sensor, charger and backlight setup and the msm8x16 audio UCM profile (card oppo-a51f, capture device Mic1). Speaker output was verified with an external microphone; the earpiece also sounds but is much quieter. The internal microphone is not working yet (ADC1 returns only noise, ADC2 and ADC3 are silent). ModemManager sees the modem and IMEI but reports sim-missing; camera, GPS, video decoding and suspend are absent. Initial port; hardware verification continues."
 }

@@ -15,19 +15,18 @@ CARD=$(awk -F'[][]' '/^[[:space:]]*[0-9]+[[:space:]]*\[/ {print $2; exit}' /proc
 UCM=/usr/share/alsa/ucm2
 if [ -d "$UCM/oppo-a51f" ]; then
 	if [ -f /usr/share/cheip/ucm2/oppo-a51f/HiFi.conf ]; then
-		cp /usr/share/cheip/ucm2/oppo-a51f/HiFi.conf "$UCM/oppo-a51f/HiFi.conf"
+		cp -f /usr/share/cheip/ucm2/oppo-a51f/HiFi.conf "$UCM/oppo-a51f/HiFi.conf"
 	fi
-	[ -e "$UCM/oppoa51f" ] || ln -s oppo-a51f "$UCM/oppoa51f"
-fi
-if [ -d "$UCM/$CARD" ]; then
-	UCMNAME="$CARD"
-elif [ -d "$UCM/oppo-a51f" ]; then
+	# The card id is "oppoa51f" but alsa-ucm-conf ships the config as "oppo-a51f".
+	[ -L "$UCM/oppoa51f" ] && rm -f "$UCM/oppoa51f"
 	UCMNAME=oppo-a51f
+elif [ -d "$UCM/$CARD" ]; then
+	UCMNAME="$CARD"
 else
 	UCMNAME="$CARD"
 fi
 echo "card=$CARD ucm=$UCMNAME"
 alsaucm -c "$UCMNAME" set _verb HiFi set _enadev Speaker || true
-alsaucm -c "$UCMNAME" set _verb HiFi set _enadev Mic || true
+alsaucm -c "$UCMNAME" set _verb HiFi set _enadev Mic1 || true
 echo "mixer:"; amixer -c "$CARD" scontrols 2>/dev/null | head -20
 exit 0
